@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroTest - Avaliação de QI & Raciocínio Cognitivo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for radar chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .option-card:hover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .option-selected {
+            border-color: #3b82f6 !important;
+            background: rgba(59, 130, 246, 0.2) !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetToHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i data-lucide="brain" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">NeuroTest</h1>
+                    <p class="text-xs text-slate-400">Avaliação Psicometria & QI</p>
+                </div>
+            </div>
+
+            <div id="nav-actions" class="flex items-center gap-4">
+                <div id="quiz-timer-display" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-sm font-mono">
+                    <i data-lucide="clock" class="w-4 h-4 text-brand-500"></i>
+                    <span id="timer-text">25:00</span>
+                </div>
+                <button id="btn-question-grid" onclick="toggleQuestionGridModal()" class="hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+        <!-- START SCREEN -->
+        <section id="start-screen" class="max-w-3xl mx-auto w-full space-y-8 my-auto py-6">
+            <div class="text-center space-y-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-brand-500/10 text-brand-500 border border-brand-500/20">
+                    Teste Clínico Estimativo
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+                    Descubra seu Índice de <span class="bg-gradient-to-r from-brand-500 to-indigo-400 bg-clip-text text-transparent">Inteligência Geral</span>
+                </h2>
+                <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">
+                    Avaliação padronizada com 24 questões divididas em 4 pilares cognitivos: Raciocínio Lógico, Numérico, Espacial-Visual e Analogias Verbais.
+                </p>
+            </div>
+
+            <!-- Pillars Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="glass-card p-4 rounded-xl flex items-start gap-4">
+                    <div class="p-3 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-200">Raciocínio Lógico</h3>
+                        <p class="text-xs text-slate-400 mt-1">Análise de regras, deduções válidas e encadeamento de hipóteses.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 rounded-xl flex items-start gap-4">
+                    <div class="p-3 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <i data-lucide="binary" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-200">Padrões Numéricos</h3>
+                        <p class="text-xs text-slate-400 mt-1">Progressões matemáticas, sequências numéricas e resolução de problemas.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 rounded-xl flex items-start gap-4">
+                    <div class="p-3 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        <i data-lucide="shapes" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-200">Matrizes Espaciais</h3>
+                        <p class="text-xs text-slate-400 mt-1">Rotação mental, conclusão de padrões visuais e simetrias (Estilo Raven).</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 rounded-xl flex items-start gap-4">
+                    <div class="p-3 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <i data-lucide="message-square-code" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-200">Analogias Verbais</h3>
+                        <p class="text-xs text-slate-400 mt-1">Compreensão conceitual, relações semânticas e raciocínio indutivo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings & Start Button -->
+            <div class="glass-card p-6 rounded-2xl space-y-6">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h4 class="font-semibold text-slate-200">Modo Cronometrado</h4>
+                        <p class="text-xs text-slate-400">Recomendado para maior precisão (25 minutos)</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="timer-toggle" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-4 h-4"></i> 24 Questões</span>
+                    <span class="flex items-center gap-1"><i data-lucide="award" class="w-4 h-4"></i> Escala Standard (DE=15)</span>
+                    <span class="flex items-center gap-1"><i data-lucide="target" class="w-4 h-4"></i> Resultado Imediato</span>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full py-4 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-lg shadow-lg shadow-brand-500/25 transition-all transform active:scale-[0.99] flex items-center justify-center gap-2">
+                    Iniciar Teste Agora
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- QUIZ SCREEN -->
+        <section id="quiz-screen" class="hidden flex-1 flex flex-col justify-between max-w-4xl mx-auto w-full space-y-6">
+            
+            <!-- Progress Header -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+                    <span id="question-category-badge" class="px-2.5 py-1 rounded-md bg-slate-800 text-brand-400 border border-slate-700">
+                        Categoria
+                    </span>
+                    <span id="question-progress-text">Questão 1 de 24</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="progress-bar-fill" class="bg-gradient-to-r from-brand-500 to-indigo-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl relative">
+                
+                <!-- Question Text -->
+                <div class="space-y-3">
+                    <h3 id="question-title" class="text-xl sm:text-2xl font-bold text-white leading-relaxed">
+                        Título da Questão
+                    </h3>
+                    <p id="question-description" class="text-slate-300 text-sm sm:text-base leading-relaxed hidden">
+                        Descrição complementar se houver.
+                    </p>
+                </div>
+
+                <!-- Visual Element Container (for Matrix/Spatial SVGs) -->
+                <div id="question-visual-container" class="hidden my-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex justify-center items-center overflow-x-auto">
+                    <!-- Dynamic SVG Rendered Here -->
+                </div>
+
+                <!-- Answer Options Grid -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <!-- Dynamic Options Inserted Here -->
+                </div>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="flex items-center justify-between gap-4 pt-2">
+                <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium text-sm flex items-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    Anterior
+                </button>
+
+                <button id="btn-bookmark" onclick="toggleBookmark()" class="px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-amber-400 text-sm flex items-center gap-2 transition">
+                    <i data-lucide="bookmark" id="bookmark-icon" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Marcar p/ Revisar</span>
+                </button>
+
+                <button id="btn-next" onclick="navigateQuestion(1)" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center gap-2 transition shadow-lg shadow-brand-600/20">
+                    <span id="btn-next-text">Próxima</span>
+                    <i data-lucide="chevron-right" id="btn-next-icon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- RESULTS SCREEN -->
+        <section id="results-screen" class="hidden max-w-4xl mx-auto w-full space-y-8 py-6">
+            
+            <!-- Result Summary Card -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 border-brand-500/30 relative overflow-hidden text-center space-y-6">
+                <div class="absolute -top-24 -left-24 w-60 h-60 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-60 h-60 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs text-slate-300">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                    Avaliação Concluída
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-sm uppercase tracking-widest text-slate-400 font-semibold">Seu Coeficiente Estimado de Inteligência</p>
+                    <div class="flex items-baseline justify-center gap-2">
+                        <span id="iq-score-display" class="text-6xl sm:text-8xl font-black bg-gradient-to-r from-brand-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                            120
+                        </span>
+                        <span class="text-slate-400 text-xl font-bold">QI</span>
+                    </div>
+                    <div id="iq-classification-badge" class="inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-brand-500/20 text-brand-300 border border-brand-500/30">
+                        Superior
+                    </div>
+                </div>
+
+                <!-- Stats Bar -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-800">
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                        <p class="text-xs text-slate-400">Acertos</p>
+                        <p id="stat-score" class="text-lg font-bold text-slate-100">18 / 24</p>
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                        <p class="text-xs text-slate-400">Precisão</p>
+                        <p id="stat-accuracy" class="text-lg font-bold text-emerald-400">75%</p>
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                        <p class="text-xs text-slate-400">Percentil</p>
+                        <p id="stat-percentile" class="text-lg font-bold text-indigo-400">Top 90%</p>
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                        <p class="text-xs text-slate-400">Tempo Usado</p>
+                        <p id="stat-time" class="text-lg font-bold text-slate-200">14m 20s</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bell Curve Canvas Visualization -->
+            <div class="glass-card p-6 rounded-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-100 text-lg">Distribuição Populacional (Curva de Gauss)</h3>
+                        <p class="text-xs text-slate-400">Onde o seu resultado se posiciona na curva normal de QI (Média = 100, Desvio Padrão = 15)</p>
+                    </div>
+                </div>
+                <div class="relative w-full h-48 sm:h-56 bg-slate-950/50 rounded-xl border border-slate-800 p-2">
+                    <canvas id="bellCurveCanvas" class="w-full h-full"></canvas>
+                </div>
+            </div>
+
+            <!-- Category Breakdown & Radar Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Radar Chart -->
+                <div class="glass-card p-6 rounded-2xl space-y-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-100 text-lg">Perfil de Habilidades</h3>
+                        <p class="text-xs text-slate-400">Desempenho relativo entre os 4 domínios avaliados</p>
+                    </div>
+                    <div class="relative max-w-[280px] mx-auto w-full py-2">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Detailed Breakdown Bars -->
+                <div class="glass-card p-6 rounded-2xl space-y-4 flex flex-col justify-center">
+                    <h3 class="font-bold text-slate-100 text-lg mb-2">Desempenho Por Categoria</h3>
+                    <div id="category-bars-container" class="space-y-4">
+                        <!-- Dynamic Progress Bars for categories -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="resetToHome()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    Refazer Teste (Novas Questões)
+                </button>
+                <button onclick="exportResultHTML()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-600/20">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Exportar Relatório (HTML)
+                </button>
+                <button onclick="toggleReviewSection()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-brand-600/20">
+                    <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                    Ver Gabarito
+                </button>
+            </div>
+
+            <!-- Review Section (Hidden by Default) -->
+            <div id="review-section" class="hidden glass-card p-6 rounded-2xl space-y-6 border-slate-700">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-100 text-xl">Gabarito Completo & Explicações</h3>
+                        <p class="text-xs text-slate-400">Revise suas respostas e entenda a lógica de cada questão</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="filterReview('all')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">Todas</button>
+                        <button onclick="filterReview('incorrect')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">Erros</button>
+                    </div>
+                </div>
+
+                <div id="review-questions-list" class="space-y-4">
+                    <!-- Dynamic Rendered Explanations -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Question Grid Navigator -->
+    <div id="modal-question-grid" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border-slate-700">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-100 text-lg">Navegador de Questões</h3>
+                <button onclick="toggleQuestionGridModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-4 text-xs text-slate-400 pb-2 border-b border-slate-800">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-brand-600"></span> Respondida</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Marcada</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-800 border border-slate-700"></span> Pendente</span>
+            </div>
+
+            <div id="grid-buttons-container" class="grid grid-cols-6 gap-2 max-h-64 overflow-y-auto p-1">
+                <!-- Dynamic grid buttons inserted here -->
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="toggleQuestionGridModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Expanded Full Database of 40 IQ Questions (10 per category) */
+        const FULL_QUESTION_BANK = [
+            // --- RACIOCÍNIO LÓGICO ---
+            {
+                id: 1,
+                category: "Lógico",
+                title: "O Problema dos Gatos e Ratos",
+                description: "Se 3 gatos conseguem caçar 3 ratos em exatamente 3 minutos, quanto tempo 100 gatos levarão para caçar 100 ratos?",
+                options: ["100 minutos", "3 minutos", "30 minutos", "1 minuto"],
+                correct: 1,
+                explanation: "Cada gato leva 3 minutos para caçar 1 rato. Portanto, 100 gatos caçando simultaneamente 100 ratos levarão os mesmos 3 minutos."
+            },
+            {
+                id: 2,
+                category: "Lógico",
+                title: "Ultrapassagem na Corrida",
+                description: "Você está participando de uma maratona e ultrapassa o segundo colocado. Em qual posição você está agora?",
+                options: ["Primeiro lugar", "Segundo lugar", "Terceiro lugar", "Quarto lugar"],
+                correct: 1,
+                explanation: "Ao ultrapassar o 2º colocado, você assume o lugar dele, tornando-se o novo 2º colocado."
+            },
+            {
+                id: 3,
+                category: "Lógico",
+                title: "Silogismo Dedutivo",
+                description: "Considere verdadeiro: 'Todo X é Y' e 'Nenhum Y é Z'. Qual conclusão é 100% garantida?",
+                options: ["Algum X é Z", "Nenhum X é Z", "Todo Z é X", "Algum Z é Y"],
+                correct: 1,
+                explanation: "Como todos os X estão contidos no conjunto Y, e o conjunto Y não possui interseção com Z, o conjunto X jamais poderá tocar Z."
+            },
+            {
+                id: 4,
+                category: "Lógico",
+                title: "A Família de Maria",
+                description: "Maria tem 4 filhas. Cada uma de suas filhas tem exatamente um irmão. Quantos filhos Maria tem no total?",
+                options: ["8 filhos", "5 filhos", "6 filhos", "4 filhos"],
+                correct: 1,
+                explanation: "O mesmo e único irmão é irmão de todas as 4 meninas. Logo, Maria tem 4 filhas + 1 filho = 5 filhos."
+            },
+            {
+                id: 5,
+                category: "Lógico",
+                title: "Relação Temporal",
+                description: "Se anteontem foi terça-feira, que dia da semana será depois de amanhã?",
+                options: ["Sábado", "Domingo", "Sexta-feira", "Segunda-feira"],
+                correct: 0,
+                explanation: "Se anteontem foi terça -> ontem foi quarta -> hoje é quinta -> amanhã será sexta -> depois de amanhã será Sábado."
+            },
+            {
+                id: 6,
+                category: "Lógico",
+                title: "Caixas de Frutas Rotuladas",
+                description: "Três caixas contêm Maçãs, Laranjas ou Ambas. Todas estão rotuladas incorretamente. Qual caixa escolher para descobrir todos os rótulos retirando apenas 1 fruta?",
+                options: ["A caixa rotulada 'Maçãs'", "A caixa rotulada 'Laranjas'", "A caixa rotulada 'Misturadas'", "Qualquer uma"],
+                correct: 2,
+                explanation: "Como todos os rótulos estão errados, a caixa 'Misturadas' obrigatoriamente contém apenas Maçãs ou Laranjas. Descobrindo ela, deduz-se o restante."
+            },
+            {
+                id: 7,
+                category: "Lógico",
+                title: "O Enigma dos Interruptores",
+                description: "Existem 3 interruptores fora de uma sala fechada e 3 lâmpadas dentro dela. Como descobrir qual interruptor liga cada lâmpada entrando na sala apenas 1 vez?",
+                options: ["Liga o 1º por 5 min, desliga e liga o 2º", "Liga os 3 ao mesmo tempo", "Liga o 1º e o 3º simultaneamente", "Não é possível deduzir"],
+                correct: 0,
+                explanation: "A lâmpada acesa é do 2º interruptor. A lâmpada apagada mas quente é do 1º interruptor. A apagada e fria é do 3º."
+            },
+            {
+                id: 8,
+                category: "Lógico",
+                title: "Distância do Cavaleiro",
+                description: "Se um cavaleiro percorre 10 km em 1 hora, quanto tempo dois cavaleiros cavalgando no mesmo ritmo juntos levarão para percorrer os mesmos 10 km?",
+                options: ["2 horas", "1 hora", "30 minutos", "15 minutos"],
+                correct: 1,
+                explanation: "Cavalgando juntos em paralelo no mesmo ritmo, o tempo gasto por ambos continua sendo de 1 hora."
+            },
+            {
+                id: 9,
+                category: "Lógico",
+                title: "Parentesco Familiar",
+                description: "O pai do irmão do meu pai é meu:",
+                options: ["Tio", "Avô", "Pai", "Bisavô"],
+                correct: 1,
+                explanation: "O irmão do meu pai é meu tio. O pai do meu tio é o meu avô."
+            },
+            {
+                id: 10,
+                category: "Lógico",
+                title: "Afirmações Contraditórias",
+                description: "Ana diz: 'Beto mente'. Beto diz: 'Carlos mente'. Carlos diz: 'Ana e Beto mentem'. Quem está dizendo a verdade?",
+                options: ["Apenas Ana", "Apenas Beto", "Apenas Carlos", "Nenhum deles"],
+                correct: 1,
+                explanation: "Se Beto fala a verdade, Carlos mente (correto) e Ana mente quando diz que Beto mente (correto). Logo, Beto é o único que diz a verdade."
+            },
+
+            // --- NUMÉRICO E PADRÕES ---
+            {
+                id: 11,
+                category: "Numérico",
+                title: "Sequência de Diferenças Crescentes",
+                description: "Qual é o próximo número na sequência: 2, 6, 12, 20, 30, 42, ?",
+                options: ["52", "56", "60", "48"],
+                correct: 1,
+                explanation: "A diferença aumenta de 2 em 2 (+4, +6, +8, +10, +12, +14). 42 + 14 = 56."
+            },
+            {
+                id: 12,
+                category: "Numérico",
+                title: "Potências de Dois e Dobro",
+                description: "Qual o número faltante na sequência: 3, 5, 9, 17, 33, ?",
+                options: ["65", "64", "57", "49"],
+                correct: 0,
+                explanation: "Padrão (x × 2) - 1. Logo: (33 × 2) - 1 = 65."
+            },
+            {
+                id: 13,
+                category: "Numérico",
+                title: "Porcentagens Sucessivas",
+                description: "Um produto de R$ 100 sofre um aumento de 20%. Em seguida, recebe um desconto de 20%. Qual o valor final?",
+                options: ["R$ 100,00", "R$ 96,00", "R$ 98,00", "R$ 104,00"],
+                correct: 1,
+                explanation: "R$ 100 + 20% = R$ 120. R$ 120 - 20% (R$ 24) = R$ 96,00."
+            },
+            {
+                id: 14,
+                category: "Numérico",
+                title: "Sequência de Cubos Perfeitos",
+                description: "Determine o próximo termo: 1, 8, 27, 64, 125, ?",
+                options: ["216", "196", "256", "180"],
+                correct: 0,
+                explanation: "Sequência dos cubos (1³, 2³, 3³, 4³, 5³, 6³). 6³ = 216."
+            },
+            {
+                id: 15,
+                category: "Numérico",
+                title: "Torneiras e Reservatório",
+                description: "A torneira A enche um tanque em 2h. A torneira B enche em 3h. Em quanto tempo encherão juntas?",
+                options: ["1 hora e 12 minutos", "1 hora e 30 minutos", "2 horas e meia", "50 minutos"],
+                correct: 0,
+                explanation: "Vazão conjunta = 1/2 + 1/3 = 5/6 do tanque/hora. Tempo = 6/5 h = 1,2h = 1h 12m."
+            },
+            {
+                id: 16,
+                category: "Numérico",
+                title: "Inversão de Padrão Quadrado",
+                description: "Qual o próximo número: 81, 64, 49, 36, 25, ?",
+                options: ["16", "18", "20", "9"],
+                correct: 0,
+                explanation: "Quadrados perfeitos decrescentes: 9², 8², 7², 6², 5², 4² = 16."
+            },
+            {
+                id: 17,
+                category: "Numérico",
+                title: "Sequência de Fibonacci",
+                description: "Qual o próximo número na sequência: 1, 1, 2, 3, 5, 8, 13, ?",
+                options: ["21", "18", "20", "24"],
+                correct: 0,
+                explanation: "Cada número é a soma dos dois anteriores: 8 + 13 = 21."
+            },
+            {
+                id: 18,
+                category: "Numérico",
+                title: "Série Alternada de Adição e Subtração",
+                description: "Complete o termo seguinte da série: 2, 10, 4, 12, 6, 14, ?",
+                options: ["8", "16", "10", "12"],
+                correct: 0,
+                explanation: "A série alterna duas sub-sequências: (2, 4, 6, 8...) e (10, 12, 14...). O próximo é 8."
+            },
+            {
+                id: 19,
+                category: "Numérico",
+                title: "Progressão Tripla com Abatimento",
+                description: "Qual o número que vem a seguir: 2, 5, 14, 41, ?",
+                options: ["122", "123", "120", "118"],
+                correct: 0,
+                explanation: "A regra é (termo anterior × 3) - 1. Ex: (41 × 3) - 1 = 122."
+            },
+            {
+                id: 20,
+                category: "Numérico",
+                title: "Multiplicação por Dobro + 3",
+                description: "Descubra o termo faltante: 1, 5, 13, 29, 61, ?",
+                options: ["125", "122", "120", "130"],
+                correct: 0,
+                explanation: "Diferenças multiplicadas por 2: (+4, +8, +16, +32, +64). 61 + 64 = 125."
+            },
+
+            // --- MATRIZES ESPACIAIS E VISUAIS ---
+            {
+                id: 21,
+                category: "Espacial",
+                title: "Matriz de Formas Geométricas",
+                description: "Observe a regra de rotação das figuras e escolha a forma correta que substitui a interrogação (?):",
+                svgType: "matrix-rotation",
+                options: ["Seta apontando para Baixo", "Seta apontando para a Esquerda", "Seta apontando para a Direita", "Seta em Diagonal"],
+                correct: 1,
+                explanation: "Na matriz, cada linha gira a seta em 90° no sentido horário. A 3ª linha completa o ciclo indicando a Esquerda."
+            },
+            {
+                id: 22,
+                category: "Espacial",
+                title: "Soma de Elementos Visuais",
+                description: "Qual elemento completa logicamente o padrão da matriz 3x3 abaixo?",
+                svgType: "matrix-addition",
+                options: ["Círculo com 3 pontos", "Círculo com 4 pontos", "Quadrado com 2 pontos", "Círculo Vazio"],
+                correct: 1,
+                explanation: "A 3ª coluna de cada linha é o resultado da soma de pontos dos dois primeiros quadros (1 + 3 = 4)."
+            },
+            {
+                id: 23,
+                category: "Espacial",
+                title: "Dobradura Tridimensional",
+                description: "Se a figura bidimensional for dobrada para formar um cubo, qual face ficará oposta à face X?",
+                svgType: "cube-fold",
+                options: ["Face com Círculo", "Face com Quadrado", "Face Vazia", "Face com Triângulo"],
+                correct: 0,
+                explanation: "Na planificação em cruz de um cubo, faces separadas por um quadrado intermediário ficam em lados opostos."
+            },
+            {
+                id: 24,
+                category: "Espacial",
+                title: "Interseção de Figuras",
+                description: "Ao sobrepor a Figura A e a Figura B, retirando as linhas duplicadas, qual forma é produzida?",
+                svgType: "shape-overlap",
+                options: ["Estrela de 4 pontas", "Losango simples", "Hexágono", "Cruz central"],
+                correct: 0,
+                explanation: "Ao aplicar a operação lógica XOR (exclusão de linhas coincidentes), as linhas não sobrepostas formam uma estrela."
+            },
+            {
+                id: 25,
+                category: "Espacial",
+                title: "Contagem de Bloquinhos 3D",
+                description: "Quantos cubos de tamanho idêntico são necessários para construir esta pilha tridimensional completa?",
+                svgType: "cube-count",
+                options: ["9 cubos", "10 cubos", "12 cubos", "8 cubos"],
+                correct: 1,
+                explanation: "Camada superior = 1; Camada intermediária = 3; Camada base = 6. Total: 1 + 3 + 6 = 10 cubos."
+            },
+            {
+                id: 26,
+                category: "Espacial",
+                title: "Rotação de Padrão Assimétrico",
+                description: "Qual das opções representa a MESMA figura ao lado, porém apenas rotacionada no plano?",
+                svgType: "asymmetric-rotation",
+                options: ["Opção A (Espelhada)", "Opção B (Rotacionada 180°)", "Opção C (Invertida)", "Opção D (Incompatível)"],
+                correct: 1,
+                explanation: "A opção B mantém a assimetria original intacta e sofreu apenas uma rotação rígida de 180 graus."
+            },
+            {
+                id: 27,
+                category: "Espacial",
+                title: "Espelhamento Matricial Simétrico",
+                description: "Se refletirmos verticalmente uma figura com orientação superior direita, como ela se apresentará?",
+                svgType: "shape-overlap",
+                options: ["Orientação Inferior Direita", "Orientação Inferior Esquerda", "Orientação Superior Esquerda", "Mantém a mesma posição"],
+                correct: 0,
+                explanation: "A reflexão no eixo horizontal altera o sentido Vertical (Cima vira Baixo) mantendo a Direita."
+            },
+            {
+                id: 28,
+                category: "Espacial",
+                title: "Saturação de Cores em Matriz",
+                description: "Na matriz visual onde quadros pretos e brancos se alternam, o último quadro da 3ª linha deve ter:",
+                svgType: "matrix-rotation",
+                options: ["Fundo escuro com figura clara", "Fundo claro com figura escura", "Dois fundos transparentes", "Fundo totalmente nulo"],
+                correct: 0,
+                explanation: "Inversão de contraste matricial a cada coluna."
+            },
+            {
+                id: 29,
+                category: "Espacial",
+                title: "Perspectiva de Sombra 3D",
+                description: "Um cilindro ilumina-se diretamente de cima. Qual o formato exato da sua sombra projetada no chão?",
+                svgType: "cube-fold",
+                options: ["Um círculo perfeito", "Um retângulo", "Uma elipse", "Um quadrado"],
+                correct: 0,
+                explanation: "A projeção ortogonal superior de um cilindro em relação ao solo resulta em um círculo."
+            },
+            {
+                id: 30,
+                category: "Espacial",
+                title: "Interseção Tridimensional",
+                description: "Qual figura plana resulta da seção transversal feita exatamente no meio de uma esfera?",
+                svgType: "cube-count",
+                options: ["Círculo perfeito", "Elipse", "Oval", "Ponto central"],
+                correct: 0,
+                explanation: "Qualquer corte plano que passe pelo centro de uma esfera produz um círculo máximo."
+            },
+
+            // --- ANALOGIAS E VERBAL ---
+            {
+                id: 31,
+                category: "Verbal",
+                title: "Analogia de Recipiente",
+                description: "LIVRO está para BIBLIOTECA assim como QUADRO está para:",
+                options: ["Pintor", "Museu", "Moldura", "Tinta"],
+                correct: 1,
+                explanation: "Um livro é exibido em uma biblioteca; um quadro é exibido em um museu."
+            },
+            {
+                id: 32,
+                category: "Verbal",
+                title: "Intruso Categórico",
+                description: "Qual das palavras abaixo NÃO pertence ao mesmo grupo conceitual das outras?",
+                options: ["Mercúrio", "Marte", "Júpiter", "Sol"],
+                correct: 3,
+                explanation: "Mercúrio, Marte e Júpiter são planetas. O Sol é uma estrela."
+            },
+            {
+                id: 33,
+                category: "Verbal",
+                title: "Analogia de Medição",
+                description: "TERMÔMETRO está para TEMPERATURA assim como BARÔMETRO está para:",
+                options: ["Umidade", "Pressão Atmosférica", "Velocidade do Vento", "Altitude"],
+                correct: 1,
+                explanation: "Termômetro mede temperatura; barômetro mede pressão atmosférica."
+            },
+            {
+                id: 34,
+                category: "Verbal",
+                title: "Codificação Alfanumérica",
+                description: "Se GATO é codificado como 7-1-20-15 (posição no alfabeto), como é codificada a palavra CÃO?",
+                options: ["3-1-15", "3-2-14", "4-1-15", "3-1-14"],
+                correct: 3,
+                explanation: "C = 3ª letra, A = 1ª letra, O = 15ª/14ª letra no alfabeto padrão (C=3, A=1, O=14 sem acento no alfabeto de 26 letras)."
+            },
+            {
+                id: 35,
+                category: "Verbal",
+                title: "Causa e Sequência",
+                description: "MASTIGAR está para ENGOLIR assim como PROCURAR está para:",
+                options: ["Perder", "Encontrar", "Esconder", "Olhar"],
+                correct: 1,
+                explanation: "Mastigar é a ação preparatória do engolir; procurar é a ação que antecede o encontrar."
+            },
+            {
+                id: 36,
+                category: "Verbal",
+                title: "Vocabulário e Antônimo",
+                description: "Qual das palavras é o oposto mais preciso do termo EFÊMERO?",
+                options: ["Passageiro", "Duradouro", "Antigo", "Rápido"],
+                correct: 1,
+                explanation: "Efêmero é de curta duração. Seu oposto é duradouro."
+            },
+            {
+                id: 37,
+                category: "Verbal",
+                title: "Relação de Profissão e Local",
+                description: "MÉDICO está para HOSPITAL assim como PROFESSOR está para:",
+                options: ["Livro", "Escola", "Aluno", "Aula"],
+                correct: 1,
+                explanation: "Médico atua no hospital; professor atua na escola."
+            },
+            {
+                id: 38,
+                category: "Verbal",
+                title: "Intruso Geométrico",
+                description: "Qual forma NÃO pertence ao mesmo grupo dimensional das demais?",
+                options: ["Triângulo", "Quadrado", "Esfera", "Pentágono"],
+                correct: 2,
+                explanation: "Triângulo, Quadrado e Pentágono são figuras 2D (planas). A Esfera é 3D (tridimensional)."
+            },
+            {
+                id: 39,
+                category: "Verbal",
+                title: "Analogia Causa e Efeito",
+                description: "FAÍSCA está para INCÊNDIO assim como GOTA está para:",
+                options: ["Chuva", "Inundação", "Oceano", "Torneira"],
+                correct: 1,
+                explanation: "Uma faísca descontrolada gera um incêndio; o acúmulo excessivo de gotas de água gera uma inundação."
+            },
+            {
+                id: 40,
+                category: "Verbal",
+                title: "Significado Contextual",
+                description: "A palavra PRAGMÁTICO é equivalente em sentido a:",
+                options: ["Teórico", "Prático e Objetivo", "Sonhador", "Lento"],
+                correct: 1,
+                explanation: "Pragmático refere-se ao foco prático, funcional e objetivo das coisas."
+            }
+        ];
+
+        // APP STATE VARIABLES
+        let QUESTION_BANK = []; // Active 20-question randomized subset for the test
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let bookmarkedQuestions = new Set();
+        let timerInterval = null;
+        let secondsRemaining = 25 * 60;
+        let isTimerActive = true;
+        let quizStartTime = null;
+        let quizEndTime = null;
+        let categoryChartInstance = null;
+
+        // ON INIT
+        window.onload = function() {
+            lucide.createIcons();
+            prepareRandomQuestions();
+        };
+
+        function prepareRandomQuestions() {
+            // Select 5 random questions per category (20 total) to ensure fresh variety on each attempt
+            const categories = ["Lógico", "Numérico", "Espacial", "Verbal"];
+            let selectedQuestions = [];
+
+            categories.forEach(cat => {
+                const filtered = FULL_QUESTION_BANK.filter(q => q.category === cat);
+                // Shuffle filtered category
+                const shuffled = [...filtered].sort(() => Math.random() - 0.5);
+                // Pick top 5
+                selectedQuestions.push(...shuffled.slice(0, 5));
+            });
+
+            // Final shuffle of the 20 questions
+            QUESTION_BANK = selectedQuestions.sort(() => Math.random() - 0.5);
+            userAnswers = new Array(QUESTION_BANK.length).fill(null);
+            bookmarkedQuestions.clear();
+        }
+
+        function startQuiz() {
+            prepareRandomQuestions(); // Pick a new fresh set of questions every time!
+
+            isTimerActive = document.getElementById('timer-toggle').checked;
+            quizStartTime = new Date();
+            secondsRemaining = 25 * 60;
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            if (isTimerActive) {
+                document.getElementById('quiz-timer-display').classList.remove('hidden');
+                document.getElementById('quiz-timer-display').classList.add('flex');
+                startTimer();
+            } else {
+                document.getElementById('quiz-timer-display').classList.add('hidden');
+            }
+
+            document.getElementById('btn-question-grid').classList.remove('hidden');
+
+            currentQuestionIndex = 0;
+            renderCurrentQuestion();
+        }
+
+        function resetToHome() {
+            clearInterval(timerInterval);
+            secondsRemaining = 25 * 60;
+
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('quiz-timer-display').classList.add('hidden');
+            document.getElementById('btn-question-grid').classList.add('hidden');
+            document.getElementById('review-section').classList.add('hidden');
+        }
+
+        function exportResultHTML() {
+            const iqScore = document.getElementById('iq-score-display').innerText;
+            const classification = document.getElementById('iq-classification-badge').innerText;
+            const statScore = document.getElementById('stat-score').innerText;
+            const statAccuracy = document.getElementById('stat-accuracy').innerText;
+            const statPercentile = document.getElementById('stat-percentile').innerText;
+            const statTime = document.getElementById('stat-time').innerText;
+            const currentDate = new Date().toLocaleDateString('pt-BR', { dateStyle: 'long' });
+
+            let reviewContentHTML = '';
+            QUESTION_BANK.forEach((q, idx) => {
+                const uAns = userAnswers[idx];
+                const isCorrect = uAns === q.correct;
+                const userOpt = uAns !== null ? q.options[uAns] : "Não respondida";
+                const correctOpt = q.options[q.correct];
+
+                reviewContentHTML += `
+                    <div style="background:#1e293b; border:1px solid ${isCorrect ? '#10b981' : '#f43f5e'}; border-radius:12px; padding:16px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong style="color:#e2e8f0; font-size:15px;">Questão ${idx + 1} (${q.category}): ${q.title}</strong>
+                            <span style="padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold; background:${isCorrect ? 'rgba(16,185,129,0.2)' : 'rgba(244,63,94,0.2)'}; color:${isCorrect ? '#34d399' : '#fb7185'};">
+                                ${isCorrect ? 'ACERTO' : 'ERRO'}
+                            </span>
+                        </div>
+                        <p style="color:#cbd5e1; font-size:13px; margin:8px 0;">${q.description || ''}</p>
+                        <div style="font-size:13px; margin-top:8px;">
+                            <p style="color:${isCorrect ? '#34d399' : '#fb7185'}; margin:2px 0;">Sua Resposta: <strong>${userOpt}</strong></p>
+                            <p style="color:#34d399; margin:2px 0;">Resposta Correta: <strong>${correctOpt}</strong></p>
+                        </div>
+                        <div style="background:#0f172a; border-radius:8px; padding:10px; margin-top:8px; font-size:12px; color:#93c5fd;">
+                            <strong>Explicação:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const htmlReport = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Teste de QI - NeuroTest</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: #0f172a; color: #f8fafc; padding: 30px; max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; border-bottom: 2px solid #334155; padding-bottom: 20px; margin-bottom: 30px; }
+        .score-box { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #3b82f6; border-radius: 20px; padding: 30px; text-align: center; margin-bottom: 30px; }
+        .iq-num { font-size: 72px; font-weight: 900; color: #60a5fa; margin: 0; }
+        .badge { display: inline-block; padding: 6px 16px; background: rgba(59,130,246,0.2); color: #93c5fd; border-radius: 20px; font-weight: bold; margin-top: 10px; }
+        .grid-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+        .stat-card { background: #1e293b; padding: 12px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
+        .stat-card span { display: block; font-size: 11px; color: #94a3b8; }
+        .stat-card strong { font-size: 16px; color: #f8fafc; }
+        .section-title { font-size: 20px; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 30px; margin-bottom: 15px; color: #93c5fd; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="margin:0; color:#3b82f6;">NeuroTest</h1>
+        <p style="color:#94a3b8; margin:5px 0;">Relatório Oficial de Avaliação de Inteligência Geral</p>
+        <p style="color:#64748b; font-size:12px;">Emissão em: ${currentDate}</p>
+    </div>
+
+    <div class="score-box">
+        <p style="margin:0; font-size:14px; text-transform:uppercase; letter-spacing:2px; color:#94a3b8;">Índice Estimado de QI</p>
+        <div class="iq-num">${iqScore}</div>
+        <div class="badge">${classification}</div>
+
+        <div class="grid-stats">
+            <div class="stat-card"><span>Acertos</span><strong>${statScore}</strong></div>
+            <div class="stat-card"><span>Precisão</span><strong>${statAccuracy}</strong></div>
+            <div class="stat-card"><span>Percentil</span><strong>${statPercentile}</strong></div>
+            <div class="stat-card"><span>Tempo Usado</span><strong>${statTime}</strong></div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Gabarito e Análise Detalhada das Questões</h2>
+    ${reviewContentHTML}
+
+    <footer style="text-align:center; margin-top:40px; color:#64748b; font-size:12px;">
+        NeuroTest &copy; Avaliação Psicometria de Raciocínio Cognitivo
+    </footer>
+</body>
+</html>`;
+
+            // Trigger HTML file download
+            const blob = new Blob([htmlReport], { type: 'text/html;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = `Relatorio_Teste_QI_NeuroTest_${iqScore}QI.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsRemaining--;
+                updateTimerDisplay();
+                if (secondsRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(secondsRemaining / 60);
+            const seconds = secondsRemaining % 60;
+            document.getElementById('timer-text').innerText = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function renderQuestionSVG(type) {
+            switch(type) {
+                case 'matrix-rotation':
+                    return `
+                    <svg width="240" height="180" viewBox="0 0 240 180" class="rounded-lg">
+                        <rect x="5" y="5" width="230" height="170" fill="#0f172a" stroke="#334155" stroke-width="2" rx="8"/>
+                        <!-- Grid lines -->
+                        <line x1="80" y1="5" x2="80" y2="175" stroke="#334155" stroke-width="2"/>
+                        <line x1="160" y1="5" x2="160" y2="175" stroke="#334155" stroke-width="2"/>
+                        <line x1="5" y1="60" x2="235" y2="60" stroke="#334155" stroke-width="2"/>
+                        <line x1="5" y1="120" x2="235" y2="120" stroke="#334155" stroke-width="2"/>
+                        
+                        <!-- Row 1 -->
+                        <path d="M 40 45 L 40 15 M 40 15 L 33 23 M 40 15 L 47 23" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                        <path d="M 95 32 L 145 32 M 145 32 L 137 25 M 145 32 L 137 39" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                        <path d="M 200 15 L 200 45 M 200 45 L 193 37 M 200 45 L 207 37" stroke="#3b82f6" stroke-width="3" fill="none"/>
+
+                        <!-- Row 2 -->
+                        <path d="M 65 90 L 15 90 M 15 90 L 23 83 M 15 90 L 23 97" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                        <path d="M 120 105 L 120 75 M 120 75 L 113 83 M 120 75 L 127 83" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                        <path d="M 175 90 L 225 90 M 225 90 L 217 83 M 225 90 L 217 97" stroke="#3b82f6" stroke-width="3" fill="none"/>
+
+                        <!-- Row 3 -->
+                        <path d="M 40 135 L 40 165 M 40 165 L 33 157 M 40 165 L 47 157" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                        <path d="M 95 150 L 145 150 M 145 150 L 137 143 M 145 150 L 137 157" stroke="#3b82f6" stroke-width="3" fill="none"/>
+                        <text x="200" y="155" fill="#a855f7" font-size="28" font-weight="bold" text-anchor="middle">?</text>
+                    </svg>`;
+
+                case 'matrix-addition':
+                    return `
+                    <svg width="240" height="180" viewBox="0 0 240 180" class="rounded-lg">
+                        <rect x="5" y="5" width="230" height="170" fill="#0f172a" stroke="#334155" stroke-width="2" rx="8"/>
+                        <line x1="80" y1="5" x2="80" y2="175" stroke="#334155" stroke-width="2"/>
+                        <line x1="160" y1="5" x2="160" y2="175" stroke="#334155" stroke-width="2"/>
+                        <line x1="5" y1="60" x2="235" y2="60" stroke="#334155" stroke-width="2"/>
+                        <line x1="5" y1="120" x2="235" y2="120" stroke="#334155" stroke-width="2"/>
+
+                        <!-- Row 1: 1 dot + 2 dots = 3 dots -->
+                        <circle cx="40" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="110" cy="32" r="6" fill="#10b981"/><circle cx="130" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="185" cy="32" r="6" fill="#10b981"/><circle cx="200" cy="32" r="6" fill="#10b981"/><circle cx="215" cy="32" r="6" fill="#10b981"/>
+
+                        <!-- Row 2: 2 dots + 2 dots = 4 dots -->
+                        <circle cx="30" cy="90" r="6" fill="#10b981"/><circle cx="50" cy="90" r="6" fill="#10b981"/>
+                        <circle cx="110" cy="90" r="6" fill="#10b981"/><circle cx="130" cy="90" r="6" fill="#10b981"/>
+                        <circle cx="180" cy="90" r="5" fill="#10b981"/><circle cx="193" cy="90" r="5" fill="#10b981"/><circle cx="206" cy="90" r="5" fill="#10b981"/><circle cx="219" cy="90" r="5" fill="#10b981"/>
+
+                        <!-- Row 3: 1 dot + 3 dots = ? -->
+                        <circle cx="40" cy="150" r="6" fill="#10b981"/>
+                        <circle cx="105" cy="150" r="5" fill="#10b981"/><circle cx="120" cy="150" r="5" fill="#10b981"/><circle cx="135" cy="150" r="5" fill="#10b981"/>
+                        <text x="200" y="158" fill="#a855f7" font-size="28" font-weight="bold" text-anchor="middle">?</text>
+                    </svg>`;
+
+                case 'cube-fold':
+                    return `
+                    <svg width="200" height="150" viewBox="0 0 200 150">
+                        <!-- Cross shape paper fold -->
+                        <rect x="70" y="10" width="35" height="35" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+                        <rect x="35" y="45" width="35" height="35" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+                        <rect x="70" y="45" width="35" height="35" fill="#3b82f6" stroke="#ffffff" stroke-width="2"/>
+                        <text x="87" y="68" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">X</text>
+                        <rect x="105" y="45" width="35" height="35" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+                        <rect x="70" y="80" width="35" height="35" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+                        <circle cx="87" cy="97" r="8" fill="#10b981"/>
+                        <rect x="70" y="115" width="35" height="35" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+                    </svg>`;
+
+                case 'shape-overlap':
+                    return `
+                    <svg width="220" height="110" viewBox="0 0 220 110">
+                        <!-- Square A -->
+                        <rect x="10" y="15" width="70" height="70" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+                        <line x1="10" y1="15" x2="80" y2="85" stroke="#3b82f6" stroke-width="3"/>
+                        <text x="95" y="55" fill="#94a3b8" font-size="22" font-weight="bold">+</text>
+                        <!-- Square B -->
+                        <rect x="120" y="15" width="70" height="70" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+                        <line x1="190" y1="15" x2="120" y2="85" stroke="#3b82f6" stroke-width="3"/>
+                    </svg>`;
+
+                case 'cube-count':
+                    return `
+                    <svg width="180" height="140" viewBox="0 0 180 140">
+                        <!-- Isometric Cubes Stack Representation -->
+                        <g transform="translate(90, 20)">
+                            <!-- Top Cube -->
+                            <polygon points="0,0 20,-10 0,-20 -20,-10" fill="#60a5fa" stroke="#1e3a8a"/>
+                            <polygon points="-20,-10 0,0 0,20 -20,10" fill="#2563eb" stroke="#1e3a8a"/>
+                            <polygon points="0,0 20,-10 20,10 0,20" fill="#1d4ed8" stroke="#1e3a8a"/>
+                        </g>
+                        <g transform="translate(70, 50)">
+                            <polygon points="0,0 20,-10 0,-20 -20,-10" fill="#60a5fa" stroke="#1e3a8a"/>
+                            <polygon points="-20,-10 0,0 0,20 -20,10" fill="#2563eb" stroke="#1e3a8a"/>
+                            <polygon points="0,0 20,-10 20,10 0,20" fill="#1d4ed8" stroke="#1e3a8a"/>
+                        </g>
+                        <g transform="translate(110, 50)">
+                            <polygon points="0,0 20,-10 0,-20 -20,-10" fill="#60a5fa" stroke="#1e3a8a"/>
+                            <polygon points="-20,-10 0,0 0,20 -20,10" fill="#2563eb" stroke="#1e3a8a"/>
+                            <polygon points="0,0 20,-10 20,10 0,20" fill="#1d4ed8" stroke="#1e3a8a"/>
+                        </g>
+                        <g transform="translate(90, 80)">
+                            <polygon points="0,0 20,-10 0,-20 -20,-10" fill="#60a5fa" stroke="#1e3a8a"/>
+                            <polygon points="-20,-10 0,0 0,20 -20,10" fill="#2563eb" stroke="#1e3a8a"/>
+                            <polygon points="0,0 20,-10 20,10 0,20" fill="#1d4ed8" stroke="#1e3a8a"/>
+                        </g>
+                    </svg>`;
+
+                default:
+                    return `<svg width="180" height="120" viewBox="0 0 180 120"><rect x="10" y="10" width="160" height="100" fill="#1e293b" rx="8"/><text x="90" y="65" fill="#a855f7" font-size="24" font-weight="bold" text-anchor="middle">?</text></svg>`;
+            }
+        }
+
+        function renderCurrentQuestion() {
+            const q = QUESTION_BANK[currentQuestionIndex];
+
+            // Category badge & counter
+            document.getElementById('question-category-badge').innerText = q.category;
+            document.getElementById('question-progress-text').innerText = `Questão ${currentQuestionIndex + 1} de ${QUESTION_BANK.length}`;
+
+            // Progress bar
+            const progressPercent = ((currentQuestionIndex + 1) / QUESTION_BANK.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            // Question content
+            document.getElementById('question-title').innerText = q.title;
+            const descEl = document.getElementById('question-description');
+            if (q.description) {
+                descEl.innerText = q.description;
+                descEl.classList.remove('hidden');
+            } else {
+                descEl.classList.add('hidden');
+            }
+
+            // Visual container
+            const visualContainer = document.getElementById('question-visual-container');
+            if (q.svgType) {
+                visualContainer.innerHTML = renderQuestionSVG(q.svgType);
+                visualContainer.classList.remove('hidden');
+            } else {
+                visualContainer.classList.add('hidden');
+                visualContainer.innerHTML = '';
+            }
+
+            // Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const selectedOption = userAnswers[currentQuestionIndex];
+
+            q.options.forEach((optText, optIdx) => {
+                const optCard = document.createElement('div');
+                const isSelected = selectedOption === optIdx;
+                
+                optCard.className = `option-card glass-card p-4 rounded-xl cursor-pointer flex items-center justify-between border transition-all duration-200 ${isSelected ? 'option-selected border-brand-500' : 'border-slate-800'}`;
+                optCard.onclick = () => selectOption(optIdx);
+
+                const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+
+                optCard.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs ${isSelected ? 'bg-brand-500 text-white' : 'bg-slate-800 text-slate-400'}">
+                            ${letter}
+                        </span>
+                        <span class="text-slate-200 text-sm font-medium">${optText}</span>
+                    </div>
+                    <div class="w-5 h-5 rounded-full border ${isSelected ? 'border-brand-500 bg-brand-500/30 flex items-center justify-center' : 'border-slate-700'}">
+                        ${isSelected ? '<div class="w-2 h-2 rounded-full bg-brand-400"></div>' : ''}
+                    </div>
+                `;
+                optionsContainer.appendChild(optCard);
+            });
+
+            // Bookmark button state
+            const isBookmarked = bookmarkedQuestions.has(currentQuestionIndex);
+            const bookmarkIcon = document.getElementById('bookmark-icon');
+            if (isBookmarked) {
+                bookmarkIcon.setAttribute('fill', 'currentColor');
+                bookmarkIcon.classList.add('text-amber-400');
+            } else {
+                bookmarkIcon.setAttribute('fill', 'none');
+                bookmarkIcon.classList.remove('text-amber-400');
+            }
+
+            // Prev button state
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+
+            // Next / Finish button state
+            const btnNextText = document.getElementById('btn-next-text');
+            const btnNextIcon = document.getElementById('btn-next-icon');
+            if (currentQuestionIndex === QUESTION_BANK.length - 1) {
+                btnNextText.innerText = "Finalizar Teste";
+                btnNextIcon.setAttribute('data-lucide', 'check');
+            } else {
+                btnNextText.innerText = "Próxima";
+                btnNextIcon.setAttribute('data-lucide', 'chevron-right');
+            }
+            lucide.createIcons();
+        }
+
+        function selectOption(optIndex) {
+            userAnswers[currentQuestionIndex] = optIndex;
+            renderCurrentQuestion();
+        }
+
+        function navigateQuestion(direction) {
+            const nextIdx = currentQuestionIndex + direction;
+            if (nextIdx >= 0 && nextIdx < QUESTION_BANK.length) {
+                currentQuestionIndex = nextIdx;
+                renderCurrentQuestion();
+            } else if (nextIdx >= QUESTION_BANK.length) {
+                finishQuiz();
+            }
+        }
+
+        function toggleBookmark() {
+            if (bookmarkedQuestions.has(currentQuestionIndex)) {
+                bookmarkedQuestions.delete(currentQuestionIndex);
+            } else {
+                bookmarkedQuestions.add(currentQuestionIndex);
+            }
+            renderCurrentQuestion();
+        }
+
+        function toggleQuestionGridModal() {
+            const modal = document.getElementById('modal-question-grid');
+            if (modal.classList.contains('hidden')) {
+                renderQuestionGrid();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderQuestionGrid() {
+            const container = document.getElementById('grid-buttons-container');
+            container.innerHTML = '';
+
+            QUESTION_BANK.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                const isAnswered = userAnswers[idx] !== null;
+                const isBookmarked = bookmarkedQuestions.has(idx);
+                const isCurrent = idx === currentQuestionIndex;
+
+                let bgClass = "bg-slate-800 text-slate-400 border-slate-700";
+                if (isAnswered) bgClass = "bg-brand-600 text-white border-brand-500";
+                if (isBookmarked) bgClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+                if (isCurrent) bgClass += " ring-2 ring-white";
+
+                btn.className = `h-10 rounded-lg text-xs font-bold border transition flex items-center justify-center relative ${bgClass}`;
+                btn.innerText = idx + 1;
+                btn.onclick = () => {
+                    currentQuestionIndex = idx;
+                    renderCurrentQuestion();
+                    toggleQuestionGridModal();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            quizEndTime = new Date();
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            // Calculate score
+            let correctCount = 0;
+            const categoryScores = {
+                "Lógico": { correct: 0, total: 0 },
+                "Numérico": { correct: 0, total: 0 },
+                "Espacial": { correct: 0, total: 0 },
+                "Verbal": { correct: 0, total: 0 }
+            };
+
+            QUESTION_BANK.forEach((q, idx) => {
+                const cat = q.category;
+                categoryScores[cat].total++;
+                if (userAnswers[idx] === q.correct) {
+                    correctCount++;
+                    categoryScores[cat].correct++;
+                }
+            });
+
+            const accuracy = Math.round((correctCount / QUESTION_BANK.length) * 100);
+
+            // Standard IQ Calculation (Mean=100, SD=15)
+            // Range from ~65 to ~145+
+            let estimatedIQ = Math.round(70 + (correctCount / QUESTION_BANK.length) * 75);
+            if (correctCount === QUESTION_BANK.length) estimatedIQ = 148;
+
+            // Classification Text
+            let classification = "Média";
+            if (estimatedIQ >= 130) classification = "Muito Superior (Genialidade)";
+            else if (estimatedIQ >= 120) classification = "Superior";
+            else if (estimatedIQ >= 110) classification = "Média Alta";
+            else if (estimatedIQ >= 90) classification = "Média";
+            else if (estimatedIQ >= 80) classification = "Média Baixa";
+            else classification = "Limítrofe";
+
+            // Percentile estimation
+            let percentile = Math.min(99, Math.max(1, Math.round(100 / (1 + Math.exp(-0.06 * (estimatedIQ - 100))))));
+
+            // Elapsed time
+            const totalSeconds = Math.round((quizEndTime - quizStartTime) / 1000);
+            const elapsedMins = Math.floor(totalSeconds / 60);
+            const elapsedSecs = totalSeconds % 60;
+
+            // Render stats
+            document.getElementById('iq-score-display').innerText = estimatedIQ;
+            document.getElementById('iq-classification-badge').innerText = classification;
+            document.getElementById('stat-score').innerText = `${correctCount} / ${QUESTION_BANK.length}`;
+            document.getElementById('stat-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('stat-percentile').innerText = `Top ${100 - percentile < 1 ? 1 : 100 - percentile}%`;
+            document.getElementById('stat-time').innerText = `${elapsedMins}m ${elapsedSecs}s`;
+
+            // Draw Bell Curve Canvas
+            drawGaussianCurve(estimatedIQ);
+
+            // Draw Category Progress Bars & Radar Chart
+            renderCategoryBreakdown(categoryScores);
+            renderReviewQuestions();
+        }
+
+        function drawGaussianCurve(userIQ) {
+            const canvas = document.getElementById('bellCurveCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Handle retina displays
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const mean = 100;
+            const sd = 15;
+            const minIQ = 55;
+            const maxIQ = 145;
+
+            // Draw Curve
+            ctx.beginPath();
+            ctx.moveTo(0, height - 30);
+
+            for (let x = 0; x <= width; x++) {
+                const iq = minIQ + (x / width) * (maxIQ - minIQ);
+                const exponent = -Math.pow(iq - mean, 2) / (2 * Math.pow(sd, 2));
+                const yVal = Math.exp(exponent);
+                const y = (height - 35) - yVal * (height - 65);
+                ctx.lineTo(x, y);
+            }
+
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Gradient Fill under curve
+            ctx.lineTo(width, height - 30);
+            ctx.lineTo(0, height - 30);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, 'rgba(59, 130, 246, 0.25)');
+            grad.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Baseline
+            ctx.beginPath();
+            ctx.moveTo(0, height - 30);
+            ctx.lineTo(width, height - 30);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Labels: 70, 85, 100, 115, 130
+            const ticks = [70, 85, 100, 115, 130];
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+
+            ticks.forEach(iqVal => {
+                const xPos = ((iqVal - minIQ) / (maxIQ - minIQ)) * width;
+                ctx.fillText(iqVal, xPos, height - 12);
+                ctx.beginPath();
+                ctx.moveTo(xPos, height - 30);
+                ctx.lineTo(xPos, height - 25);
+                ctx.stroke();
+            });
+
+            // User IQ Marker Pin
+            const clampedUserIQ = Math.min(maxIQ, Math.max(minIQ, userIQ));
+            const userX = ((clampedUserIQ - minIQ) / (maxIQ - minIQ)) * width;
+
+            ctx.beginPath();
+            ctx.moveTo(userX, 15);
+            ctx.lineTo(userX, height - 30);
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Marker Dot
+            ctx.beginPath();
+            ctx.arc(userX, 15, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#a855f7';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Text Label above Pin
+            ctx.fillStyle = '#a855f7';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText(`Você (${userIQ})`, userX, 8);
+        }
+
+        function renderCategoryBreakdown(catScores) {
+            const container = document.getElementById('category-bars-container');
+            container.innerHTML = '';
+
+            const categories = Object.keys(catScores);
+            const percentages = [];
+
+            categories.forEach(cat => {
+                const score = catScores[cat];
+                const pct = score.total > 0 ? Math.round((score.correct / score.total) * 100) : 0;
+                percentages.push(pct);
+
+                const barWrapper = document.createElement('div');
+                barWrapper.className = "space-y-1";
+                barWrapper.innerHTML = `
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="text-slate-300">${cat}</span>
+                        <span class="text-slate-400">${score.correct}/${score.total} (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+                        <div class="bg-gradient-to-r from-brand-500 to-indigo-500 h-full rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(barWrapper);
+            });
+
+            // Render Radar Chart
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChartInstance) categoryChartInstance.destroy();
+
+            categoryChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Desempenho %',
+                        data: percentages,
+                        backgroundColor: 'rgba(59, 130, 246, 0.25)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#a855f7',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#a855f7'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            pointLabels: { color: '#94a3b8', font: { size: 10, family: 'Inter' } },
+                            ticks: { display: false, backdropColor: 'transparent' },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: { legend: { display: false } },
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        function toggleReviewSection() {
+            const reviewSec = document.getElementById('review-section');
+            reviewSec.classList.toggle('hidden');
+            if (!reviewSec.classList.contains('hidden')) {
+                reviewSec.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function renderReviewQuestions(filter = 'all') {
+            const container = document.getElementById('review-questions-list');
+            container.innerHTML = '';
+
+            QUESTION_BANK.forEach((q, idx) => {
+                const userAnswer = userAnswers[idx];
+                const isCorrect = userAnswer === q.correct;
+
+                if (filter === 'incorrect' && isCorrect) return;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl glass-card border ${isCorrect ? 'border-emerald-500/30' : 'border-rose-500/30'} space-y-3`;
+
+                const userOptText = userAnswer !== null ? q.options[userAnswer] : "Não respondida";
+                const correctOptText = q.options[q.correct];
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold text-slate-400">Questão ${idx + 1} (${q.category})</span>
+                            <h4 class="font-bold text-slate-100 text-sm sm:text-base">${q.title}</h4>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">
+                            ${isCorrect ? 'Correta' : 'Incorreta'}
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-300 leading-relaxed">${q.description || ''}</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                        <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                            <span class="text-slate-400">Sua resposta:</span>
+                            <p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">${userOptText}</p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                            <span class="text-slate-400">Resposta Correta:</span>
+                            <p class="font-semibold text-emerald-400">${correctOptText}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-brand-500/10 border border-brand-500/20 text-xs text-brand-200 leading-relaxed">
+                        <span class="font-bold text-brand-400 block mb-1">Explicação Lógica:</span>
+                        ${q.explanation}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterReview(type) {
+            renderReviewQuestions(type);
+        }
+    </script>
+</body>
+</html>
